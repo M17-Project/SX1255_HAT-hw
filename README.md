@@ -10,13 +10,13 @@ Raspberry Pi Zero shield with the SX1255 RF transceiver chip.
 > Alternatively, `ECS-TXO-20CSMV-320-EY` can be used (2.5ppm frequency stability).
 
 ## Basic specifications
-| Parameter                       | Value                                       |
-|---------------------------------|---------------------------------------------|
-| Tuning range                    | 400 to 510MHz (356 to 562MHz out-of-spec)   |
-| RF output power                 | +5dBm typ. (1dB compression point)          |
-| Baseband interface              | I2S (master)                                |
-| Frequency synthesizer step size | ~30.5Hz                                     |
-| RX gain range                   | 70dB                                        |
+| Parameter                       | Value                                                                                                 |
+|---------------------------------|-------------------------------------------------------------------------------------------------------|
+| Tuning range                    | 400 to 510MHz (356 to 512MHz out-of-spec, 512MHz is the frequency register limit with the 32MHz TCXO) |
+| RF output power                 | +5dBm typ. (1dB compression point)                                                                    |
+| Baseband interface              | I2S (master)                                                                                          |
+| Frequency synthesizer step size | ~30.5Hz                                                                                               |
+| RX gain range                   | 70dB                                                                                                  |
 
 See the [SX1255 datasheet](https://www.semtech.com/products/wireless-rf/lora-core/sx1255) for more detaiils.
 
