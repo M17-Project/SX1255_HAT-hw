@@ -137,10 +137,13 @@ With a written EEPROM the Raspberry Pi firmware loads the overlay by itself: the
 `hw:SX1255,1` playback = TX I/Q). [`sw/README.md`](../sw/README.md) explains how to write the EEPROM
 and how to use the overlay on a board without one.
 
-Use a power supply of at least 5 V 2.5 A for a Raspberry Pi 3 (the official one). With a weaker
-supply the Pi reports under-voltage (`vcgencmd get_throttled`) and slows down its CPU. For a station
-that runs for a long time, put a small heat sink on the CPU of a Raspberry Pi 3. Without one, a Pi 3 with the HAT reached 70 °C in a room while it received, and it
-throttles at 80 °C. A Raspberry Pi 4 or newer does not need it for the same work.
+The board is tested on a Raspberry Pi 3. It should work on a Raspberry Pi 4 and a Raspberry Pi Zero
+2 W, and most likely on a Raspberry Pi 5, which have the same GPIO header. Use a power supply of
+at least 5 V 2.5 A for a Raspberry Pi 3 (the official one). With a weaker supply the Pi reports
+under-voltage (`vcgencmd get_throttled`) and slows down its CPU. A Raspberry Pi 3 with the HAT and
+without a heat sink reached 70 °C in a room while it received, and it throttles at 80 °C. Check
+with `vcgencmd measure_temp` whether your Pi needs a heat sink for a station that runs for a long
+time.
 
 ### RPi sample config code
 Sample Raspberry Pi code for SX1255 control can be found [here](https://github.com/M17-Project/LinHT-utils/tree/main/sx1255).
