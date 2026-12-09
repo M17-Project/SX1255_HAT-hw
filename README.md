@@ -21,6 +21,7 @@ Revision B is for series production. Changes from revision A:
   NCP163ASN330T1G and TPS7A2033PDBVR are drop-in alternates.
 - A 100 pF capacitor connects the TCXO output to the SX1255 XTB pin, as in the Semtech reference design.
 - Low cost Adam Tech RF2-04A-T-00-50-G SMA connectors, as in revision A.
+- Device tree overlay and EEPROM image in `sw/`: SPI, I2S and the ALSA sound card `SX1255`.
 
 The GPIO header pinout is the same as in revision A.
 
@@ -85,9 +86,16 @@ make docker
 To update the library, run `make lib-update`.
 
 ## Usage
+### Raspberry Pi setup
+The device tree overlay, the ID EEPROM image and a tool to write it are in [`sw/`](sw/README.md).
+With a written EEPROM the Raspberry Pi firmware loads the overlay by itself: the HAT shows up as
+`/dev/spidev0.0` and as the ALSA sound card `SX1255` (`hw:SX1255,0` capture = RX I/Q,
+`hw:SX1255,1` playback = TX I/Q). [`sw/README.md`](sw/README.md) explains how to write the EEPROM
+and how to use the overlay on a board without one.
+
 ### RPi sample config code
-Sample Raspberry Pi code for SX1255 control can be found [here](https://github.com/M17-Project/LinHT-utils/tree/main/sx1255).<br>
-[I2S slave overlay](https://github.com/AkiyukiOkayasu/RaspberryPi_I2S_Slave) is required. Sample rate for both RX and TX can be set to 125, 250, or 500kHz.
+Sample Raspberry Pi code for SX1255 control can be found [here](https://github.com/M17-Project/LinHT-utils/tree/main/sx1255).
+The SX1255 RESET line of the HAT is GPIO25. Sample rate for both RX and TX can be set to 125, 250, or 500kHz.
 
 RX/TX frequency setting (500kHz sample rate):
 ```
@@ -96,7 +104,7 @@ RX/TX frequency setting (500kHz sample rate):
 
 ### Example RX with ZeroMQ
 ```
-arecord -t raw -f S32_LE -r 192000 -c 2 --device="hw:0,1" | ./int_to_short | ./zmq-pub
+arecord -t raw -f S32_LE -r 192000 -c 2 --device="hw:SX1255,0" | ./int_to_short | ./zmq-pub
 ```
 
 In which `int_to_short` is a simple `int` to `short` format converter:
@@ -122,7 +130,7 @@ while(1)
 
 ### Example TX with ZeroMQ
 ```
-./zmq-sub 192.168.50.243:17018 | aplay -t raw -f S32_LE -r 192000 -c 2 --device="hw:0,0"
+./zmq-sub 192.168.50.243:17018 | aplay -t raw -f S32_LE -r 192000 -c 2 --device="hw:SX1255,1"
 ```
 
 ## Example GNU Radio flowgraphs
