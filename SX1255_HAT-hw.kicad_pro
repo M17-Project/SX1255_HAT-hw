@@ -799,7 +799,7 @@
     ]
   ],
   "text_variables": {
-    "WIP_MARK": "WORK IN PROGRESS - DO NOT ORDER"
+    "WIP_MARK": ""
   },
   "tuning_profiles": {
     "meta": {
