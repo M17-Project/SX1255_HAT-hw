@@ -6,7 +6,7 @@ on:
 
 jobs:
   fab:
-    uses: slintak/kicad-builder/.github/workflows/board.yml@v1.0.1
+    uses: slintak/kicad-builder/.github/workflows/board.yml@v1.0.5
     with:
-      image: ghcr.io/slintak/kicad-builder:10.0.8-1.0.1
+      image: ghcr.io/slintak/kicad-builder:10.0.8-1.0.5
       artifact-name: SX1255_HAT-hw
