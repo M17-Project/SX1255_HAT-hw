@@ -85,8 +85,8 @@ Settings in the JLCPCB order form for both ways:
 - Outer copper 1 oz, inner copper 0.5 oz.
 - Assembly on the top side only.
 - J1, J2 (SMA) and J3 (GPIO socket) are not assembled. They are in the Mouser BOM
-  (`bom/SX1255_HAT-hw_bom_mouser.csv`). Solder them by hand.
-- Surface finish, colours and via covering: your choice.
+  (`bom/SX1255_HAT-hw_bom_mouser.csv`), and you solder them by hand.
+- Choose the surface finish, the colours and the via covering as you like.
 
 The `README.md` in the ZIP has every value of the order form,
 the panel data and the parts list for Mouser.
@@ -111,7 +111,7 @@ git submodule update --init
 
 ## Build
 
-Install KiCad 10 and KiKit. Then run:
+Install KiCad 10 and KiKit, then run:
 
 ```sh
 make
@@ -131,11 +131,16 @@ To update the library, run `make lib-update`.
 
 ## Use the board
 ### Raspberry Pi setup
-The device tree overlay, the ID EEPROM image and a tool to write it are in [`sw/`](sw/README.md).
+The device tree overlay, the ID EEPROM image and a tool to write it are in [`sw/`](../sw/README.md).
 With a written EEPROM the Raspberry Pi firmware loads the overlay by itself: the HAT shows up as
 `/dev/spidev0.0` and as the ALSA sound card `SX1255` (`hw:SX1255,0` capture = RX I/Q,
-`hw:SX1255,1` playback = TX I/Q). [`sw/README.md`](sw/README.md) explains how to write the EEPROM
+`hw:SX1255,1` playback = TX I/Q). [`sw/README.md`](../sw/README.md) explains how to write the EEPROM
 and how to use the overlay on a board without one.
+
+Use a power supply of at least 5 V 2.5 A for a Raspberry Pi 3 (the official one). With a weaker
+supply the Pi reports under-voltage (`vcgencmd get_throttled`) and slows down its CPU. For a station
+that runs for a long time, put a small heat sink on the CPU of a Raspberry Pi 3. Without one, a Pi 3 with the HAT reached 70 °C in a room while it received, and it
+throttles at 80 °C. A Raspberry Pi 4 or newer does not need it for the same work.
 
 ### RPi sample config code
 Sample Raspberry Pi code for SX1255 control can be found [here](https://github.com/M17-Project/LinHT-utils/tree/main/sx1255).
