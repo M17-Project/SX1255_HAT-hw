@@ -1,0 +1,43 @@
+########################################################################
+# ID EEPROM of the SX1255 HAT (revision B), Raspberry Pi HAT format V1.
+#
+# Build:  eepmake -v1 sx1255-hat-eeprom.txt sx1255-hat.eep sx1255-hat.dtbo
+# Write:  connect TP1 (WP) to TP2 (GND), then
+#         sudo eepflash.sh -w -t=24c32 -a=50 -f=sx1255-hat.eep
+#
+# The UUID is left at zero: eepmake makes a new random UUID for each
+# image, so every board gets its own.
+########################################################################
+
+product_uuid 00000000-0000-0000-0000-000000000000
+product_id 0x1255
+product_ver 0x0002
+vendor "M17 Foundation"
+product "SX1255 HAT rev B"
+
+########################################################################
+# GPIO bank 0: default drive, slew and hysteresis, no back powering
+
+gpio_drive 0
+gpio_slew 0
+gpio_hysteresis 0
+back_power 0
+
+#         GPIO  FUNCTION  PULL
+#         ----  --------  ----
+# SPI0 (SX1255 control): CE0, MISO, MOSI, SCLK
+setgpio   8     ALT0      DEFAULT
+setgpio   9     ALT0      DEFAULT
+setgpio   10    ALT0      DEFAULT
+setgpio   11    ALT0      DEFAULT
+# PCM / I2S (SX1255 I/Q): CLK, FS, DIN, DOUT
+setgpio   18    ALT0      DEFAULT
+setgpio   19    ALT0      DEFAULT
+setgpio   20    ALT0      DEFAULT
+setgpio   21    ALT0      DEFAULT
+# SX1255 DIO3, DIO1, DIO0
+setgpio   22    INPUT     DOWN
+setgpio   23    INPUT     DOWN
+setgpio   24    INPUT     DOWN
+# SX1255 RESET (active high): input with pull-down keeps the chip running
+setgpio   25    INPUT     DOWN

@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device tree overlay for the SX1255 HAT (M17 Foundation, revision B).
+ *
+ * SX1255 control  SPI0, CE0 only (GPIO8), /dev/spidev0.0
+ * SX1255 I/Q      I2S (PCM) in consumer (slave) mode. The SX1255 drives the
+ *                 bit clock (CK_OUT -> GPIO18) and the frame clock
+ *                 (DIO2 -> GPIO19); I_OUT -> GPIO20 (PCM DIN), GPIO21 (PCM
+ *                 DOUT) -> I_IN. One frame is 2 x 32 bit (I, Q).
+ *                 ALSA card "SX1255": device 0 = capture (RX I/Q),
+ *                 device 1 = playback (TX I/Q), as on the LinHT.
+ * SX1255 RESET    GPIO25 (active high), DIO0 GPIO24, DIO1 GPIO23, DIO3 GPIO22.
+ *                 The lines carry names (gpioinfo / gpioset -c gpiochip0
+ *                 SX1255_RESET=1).
+ *
+ * Build: dtc -@ -I dts -O dtb -o sx1255-hat.dtbo sx1255-hat.dts
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2835";
+
+	/* SPI0 with one chip select (GPIO8), as the spi0-1cs overlay */
+	fragment@0 {
+		target = <&spi0_cs_pins>;
+		__overlay__ {
+			brcm,pins = <8>;
+		};
+	};
+
+	fragment@1 {
+		target = <&spi0>;
+		__overlay__ {
+			cs-gpios = <&gpio 8 1>;
+			status = "okay";
+		};
+	};
+
+	fragment@2 {
+		target = <&spidev1>;
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@3 {
+		target = <&spidev0>;
+		__overlay__ {
+			spi-max-frequency = <10000000>;
+			status = "okay";
+		};
+	};
+
+	/* I2S in consumer mode: the SX1255 is the clock master */
+	fragment@4 {
+		target = <&i2s_clk_consumer>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	/* Dummy codecs for the two directions */
+	fragment@5 {
+		target-path = "/";
+		__overlay__ {
+			sx1255_rx: sx1255-rx {
+				compatible = "linux,spdif-dir";
+				#sound-dai-cells = <0>;
+				status = "okay";
+			};
+
+			sx1255_tx: sx1255-tx {
+				compatible = "linux,spdif-dit";
+				#sound-dai-cells = <0>;
+				status = "okay";
+			};
+		};
+	};
+
+	fragment@6 {
+		target = <&sound>;
+		__overlay__ {
+			compatible = "simple-audio-card";
+			simple-audio-card,name = "SX1255";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			/* The firmware applies the child nodes in reverse order: TX is
+			 * listed first so that RX becomes ALSA device 0 (as on the LinHT). */
+			/* TX: I/Q to the SX1255 */
+			simple-audio-card,dai-link@1 {
+				reg = <1>;
+				format = "i2s";
+				bitclock-master = <&tx_codec>;
+				frame-master = <&tx_codec>;
+
+				cpu {
+					sound-dai = <&i2s_clk_consumer>;
+					dai-tdm-slot-num = <2>;
+					dai-tdm-slot-width = <32>;
+				};
+
+				tx_codec: codec {
+					sound-dai = <&sx1255_tx>;
+				};
+			};
+
+			/* RX: I/Q from the SX1255 */
+			simple-audio-card,dai-link@0 {
+				reg = <0>;
+				format = "i2s";
+				bitclock-master = <&rx_codec>;
+				frame-master = <&rx_codec>;
+
+				cpu {
+					sound-dai = <&i2s_clk_consumer>;
+					dai-tdm-slot-num = <2>;
+					dai-tdm-slot-width = <32>;
+				};
+
+				rx_codec: codec {
+					sound-dai = <&sx1255_rx>;
+				};
+			};
+		};
+	};
+
+	/* GPIO line names of the 40 pin header (GPIO0-27). The other lines of
+	 * the SoC stay without names, so the overlay fits every 40 pin Pi. */
+	fragment@7 {
+		target = <&gpio>;
+		__overlay__ {
+			gpio-line-names =
+				"ID_SDA", "ID_SCL", "GPIO2", "GPIO3", "GPIO4",
+				"GPIO5", "GPIO6", "GPIO7", "SX1255_NSS", "SX1255_MISO",
+				"SX1255_MOSI", "SX1255_SCK", "GPIO12", "GPIO13", "GPIO14",
+				"GPIO15", "GPIO16", "GPIO17", "SX1255_CK_OUT", "SX1255_WS",
+				"SX1255_I_OUT", "SX1255_I_IN", "SX1255_DIO3", "SX1255_DIO1", "SX1255_DIO0",
+				"SX1255_RESET", "GPIO26", "GPIO27";
+		};
+	};
+};
