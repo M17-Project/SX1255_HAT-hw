@@ -16,7 +16,7 @@ Revision B is for series production. Changes from revision A:
 - Passive parts are 0402. The RF inductors and capacitors are Murata high Q parts.
 - ID EEPROM (AT24C32D, address 0x50) for the Raspberry Pi HAT format.
   The ID_SD and ID_SC pull-ups are 3.9 kΩ and the WP pull-up is 1 kΩ, as the
-  Raspberry Pi HAT design guide specifies. Connect test point TP4 (WP) to TP5 (GND) to write the EEPROM.
+  Raspberry Pi HAT design guide specifies. Connect test point TP1 (WP) to TP2 (GND) with a wire to write the EEPROM.
 - The RF supply (+3V3_RF) comes from a low noise LDO (LP5907MFX-3.3) on the 5 V pins of the GPIO header.
   NCP163ASN330T1G and TPS7A2033PDBVR are drop-in alternates.
 - A 100 pF capacitor connects the TCXO output to the SX1255 XTB pin, as in the Semtech reference design.
