@@ -1,144 +1,78 @@
 [![CC BY-NC-SA 4.0][cc-by-nc-sa-shield]][cc-by-nc-sa]
 
 # SX1255_HAT-hw
-Raspberry Pi Zero shield with the SX1255 RF transceiver chip.
 
-Revision B. Work in progress. Do not order.
+Raspberry Pi Zero shield (HAT) with the Semtech SX1255 RF transceiver: 400 to 510 MHz,
+I/Q samples over I2S, RX and TX on two SMA connectors. It fits all Raspberry Pi boards with the
+40 pin GPIO header.
 
-## Revision B
+## Revisions
 
-Revision B is for series production. Changes from revision A:
+There are two revisions of the board. The revision is printed on the top side, under
+"SX1255 Shield". **For a new build, order revision B.** The files of revision A stay
+available for everybody who has or builds the first version.
 
-- All parts come from the shared [M17 KiCad library](https://github.com/M17-Project/M17_kicad_library)
-  (git submodule `lib/`). Each part has its manufacturer, MPN, Mouser and LCSC numbers.
-- 4 layer board, JLCPCB stackup `JLC04101H-7628` (1.0 mm). The RF lines are 50 Ω
-  grounded coplanar waveguides on the top layer over a ground plane.
-- Passive parts are 0402. The RF inductors and capacitors are Murata high Q parts.
-- ID EEPROM (AT24C32D, address 0x50) for the Raspberry Pi HAT format.
-  The ID_SD and ID_SC pull-ups are 3.9 kΩ and the WP pull-up is 1 kΩ, as the
-  Raspberry Pi HAT design guide specifies. Connect test point TP1 (WP) to TP2 (GND) with a wire to write the EEPROM.
-- The RF supply (+3V3_RF) comes from a low noise LDO (LP5907MFX-3.3) on the 5 V pins of the GPIO header.
-  NCP163ASN330T1G and TPS7A2033PDBVR are drop-in alternates.
-- A 100 pF capacitor connects the TCXO output to the SX1255 XTB pin, as in the Semtech reference design.
-- Low cost Adam Tech RF2-04A-T-00-50-G SMA connectors, as in revision A.
-- Device tree overlay and EEPROM image in `sw/`: SPI, I2S and the ALSA sound card `SX1255`.
-
-The GPIO header pinout is the same as in revision A.
-
-| Signal | GPIO header pin | Raspberry Pi function |
+| | Revision A (2025) | Revision B (2026) |
 |---|---|---|
-| SX1255 SCK, MOSI, MISO | 23, 19, 21 | SPI0 |
-| SX1255 NSS | 24 | SPI0 CE0 (GPIO8) |
-| SX1255 RESET | 22 | GPIO25 |
-| SX1255 CK_OUT | 12 | PCM CLK (GPIO18) |
-| SX1255 DIO2 | 35 | PCM FS (GPIO19) |
-| SX1255 I_OUT | 38 | PCM DIN (GPIO20) |
-| SX1255 I_IN | 40 | PCM DOUT (GPIO21) |
-| ID EEPROM | 27, 28 | ID_SD, ID_SC |
+| | ![Revision A](docs/images/sx1255-hat-revA.png) | ![Revision B](docs/images/sx1255-hat-revB.png) |
+| Manual | [docs/revA.md](docs/revA.md) | [docs/revB.md](docs/revB.md) |
+| Design files | tag [`revA`](https://github.com/M17-Project/SX1255_HAT-hw/tree/revA) | tag [`revB`](https://github.com/M17-Project/SX1255_HAT-hw/tree/revB), branch `main` |
+| Files to order | release [`revA`](https://github.com/M17-Project/SX1255_HAT-hw/releases/tag/revA) | release [`revB`](https://github.com/M17-Project/SX1255_HAT-hw/releases/tag/revB): ZIP with one board and a panel of 4 |
 
-> [!NOTE]
-> In case the TCXO used in the project is not available, `TG2016SMN 32.0000M-MCGNNM0` is a valid replacement (0.5ppm frequency stability).
-> Alternatively, `ECS-TXO-20CSMV-320-EY` can be used (2.5ppm frequency stability).
+### Differences
+
+| | Revision A | Revision B |
+|---|---|---|
+| Layers, thickness | 2, 1.6 mm | 4, 1.0 mm (JLCPCB stackup `JLC04101H-7628`) |
+| RF lines | top layer, 1.6 mm over the bottom ground | 50 Ω grounded coplanar waveguide over a solid ground plane, via fence |
+| Passive parts | 0603 | 0402, Murata high Q parts in the RF path |
+| RF supply | 3.3 V of the Raspberry Pi | own low noise LDO (LP5907) from the 5 V pins |
+| TCXO | ECS-TXO-20CSMV4-320-AY (±2.5 ppm) | Epson TG2016SMN MCGNNM3 (±0.5 ppm), the ECS part fits too |
+| TCXO to XTB | direct | 100 pF, as in the Semtech reference design |
+| ID EEPROM | no, add the overlay in `config.txt` | yes (HAT specification), the overlay loads by itself |
+| SX1255 DIO0, DIO1, DIO3 | not connected | on GPIO24, GPIO23, GPIO22 |
+| Pinout table | no | printed on the bottom side |
+| Part numbers | values only | manufacturer, MPN, Mouser and LCSC numbers, alternates |
+| Fabrication files | made by hand | made by the CI, with a JLCPCB panel |
+
+The SPI, I2S, RESET pins and the SMA connectors are the same, so software for revision A works
+on revision B.
 
 ## Basic specifications
-| Parameter                       | Value                                                                                                 |
-|---------------------------------|-------------------------------------------------------------------------------------------------------|
-| Tuning range                    | 400 to 510MHz (356 to 512MHz out-of-spec, 512MHz is the frequency register limit with the 32MHz TCXO) |
-| RF output power                 | +5dBm typ. (1dB compression point)                                                                    |
-| Baseband interface              | I2S (master)                                                                                          |
-| Frequency synthesizer step size | ~30.5Hz                                                                                               |
-| RX gain range                   | 70dB                                                                                                  |
+
+| Parameter                       | Value |
+|---------------------------------|-------|
+| Tuning range                    | 400 to 510 MHz (356 to 512 MHz out-of-spec, 512 MHz is the frequency register limit with the 32 MHz TCXO) |
+| RF output power                 | +5 dBm typ. (1 dB compression point) |
+| Baseband interface              | I2S (master) |
+| Sample rate                     | 125, 250 or 500 kHz |
+| Frequency synthesizer step size | ~30.5 Hz |
+| RX gain range                   | 70 dB |
 
 See the [SX1255 datasheet](https://www.semtech.com/products/wireless-rf/lora-core/sx1255) for more details.
 
-## Get the files
+## Software
 
-Clone the repository with the library submodule:
+- [`sw/`](sw/README.md): device tree overlay, ID EEPROM image and a tool to write it. The board
+  shows up as `/dev/spidev0.0` and as the ALSA sound card `SX1255`.
+- [LinHT-utils/sx1255](https://github.com/M17-Project/LinHT-utils/tree/main/sx1255): sample code
+  to set up the SX1255.
+- GNU Radio demos: [RX](https://github.com/M17-Project/CARI/blob/main/gr_demos/cari_sx1255_rx_demo.grc),
+  [multicarrier TX](https://github.com/M17-Project/CARI/blob/main/gr_demos/cari_sx1255_multicarrier_tx_demo.grc).
 
-```sh
-git clone --recursive https://github.com/M17-Project/SX1255_HAT-hw.git
-```
+## Repository
 
-If you cloned without `--recursive`, get the library:
+| Path | Content |
+|---|---|
+| `SX1255_HAT-hw.kicad_*` | KiCad 10 project of revision B |
+| `lib/` | [M17 KiCad library](https://github.com/M17-Project/M17_kicad_library) (git submodule) |
+| `kicad-fab.toml`, `panel.json` | fabrication and panel settings for [kicad-builder](https://github.com/slintak/kicad-builder) |
+| `sw/` | overlay and EEPROM |
+| `docs/` | manuals of both revisions, pictures |
 
-```sh
-git submodule update --init
-```
-
-## Build
-
-Install KiCad 10 and KiKit. Then run:
-
-```sh
-make
-```
-
-The build checks the design first. Any ERC or DRC violation stops the build.
-Each part on the BOM must have a Mouser number. The outputs are in `build/`.
-If a part is not in stock, use a drop-in alternate from `build/bom/SX1255_HAT-hw_bom_alternates.csv`.
-
-To use the same tools as the CI, run the build in Docker:
-
-```sh
-make docker
-```
-
-To update the library, run `make lib-update`.
-
-## Usage
-### Raspberry Pi setup
-The device tree overlay, the ID EEPROM image and a tool to write it are in [`sw/`](sw/README.md).
-With a written EEPROM the Raspberry Pi firmware loads the overlay by itself: the HAT shows up as
-`/dev/spidev0.0` and as the ALSA sound card `SX1255` (`hw:SX1255,0` capture = RX I/Q,
-`hw:SX1255,1` playback = TX I/Q). [`sw/README.md`](sw/README.md) explains how to write the EEPROM
-and how to use the overlay on a board without one.
-
-### RPi sample config code
-Sample Raspberry Pi code for SX1255 control can be found [here](https://github.com/M17-Project/LinHT-utils/tree/main/sx1255).
-The SX1255 RESET line of the HAT is GPIO25. Sample rate for both RX and TX can be set to 125, 250, or 500kHz.
-
-RX/TX frequency setting (500kHz sample rate):
-```
-./sx1255-spi -s 500 -r 435000000 -t 438000000
-```
-
-### Example RX with ZeroMQ
-```
-arecord -t raw -f S32_LE -r 192000 -c 2 --device="hw:SX1255,0" | ./int_to_short | ./zmq-pub
-```
-
-In which `int_to_short` is a simple `int` to `short` format converter:
-```C
-while(1)
-{
-  ioctl(STDIN_FILENO, FIONREAD, &rcvd);
-  if(rcvd>0)
-  {
-    if(read(STDIN_FILENO, inp, rcvd)==rcvd)
-    {
-      for(int i=0; i<rcvd; i+=8)
-      {
-        memcpy(&out[i/2  ], &inp[i  +2], 2);
-        memcpy(&out[i/2+2], &inp[i+4+2], 2);
-      }
-
-      write(STDOUT_FILENO, out, rcvd/2);
-    }
-  }
-}
-```
-
-### Example TX with ZeroMQ
-```
-./zmq-sub 192.168.50.243:17018 | aplay -t raw -f S32_LE -r 192000 -c 2 --device="hw:SX1255,1"
-```
-
-## Example GNU Radio flowgraphs
-There are 2 demo flowgraphs available:
-- [*cari_sx1255_rx_demo.grc*](https://github.com/M17-Project/CARI/blob/main/gr_demos/cari_sx1255_rx_demo.grc)
-- [*cari_sx1255_multicarrier_tx_demo.grc*](https://github.com/M17-Project/CARI/blob/main/gr_demos/cari_sx1255_multicarrier_tx_demo.grc)
-
-The RX demo also provides a set of sinc compensating FIR filter taps through the `Decimating FIR Filter` block.
+Clone with the submodule: `git clone --recursive https://github.com/M17-Project/SX1255_HAT-hw.git`.
+To build the files, see [docs/revB.md](docs/revB.md#build). A tag `rev*` on `main` makes a
+release with all files.
 
 ## License
 This work is licensed under a
